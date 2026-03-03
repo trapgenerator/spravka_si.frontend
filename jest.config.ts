@@ -19,6 +19,8 @@ const config: Config = {
     '.*\\.(css|less|styl|scss|sass)$': 'identity-obj-proxy',
     '\\.svg': '<rootDir>jest/mockSvg.tsx',
   },
+  // d3 и его зависимости поставляются только как ESM — нужна трансформация через Babel
+  transformIgnorePatterns: ['node_modules/(?!(d3.*|internmap|robust-predicates|delaunator)/)'],
 }
 
 export default config

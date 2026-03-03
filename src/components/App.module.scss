@@ -3,10 +3,10 @@
   margin: 100px auto;
   width: 800px;
   max-width: 80%;
-  border: 2px dashed var(--theme-text-heading, #002f6c);
+  border: 2px dashed var(--theme-border-primary);
   border-radius: 20px;
   height: 400px;
-  color: var(--theme-text-heading, #002f6c);
+  color: var(--theme-text-heading);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,5 +17,5 @@
   top: 101%;
   right: 0;
   font-size: 12px;
-  opacity: 0.5;
+  color: var(--theme-text-body);
 }
