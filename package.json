@@ -14,7 +14,8 @@
     "lint:format:fix": "prettier --log-level warn --write \"./**/*.{js,jsx,ts,tsx,css,md,json}\"",
     "lint": "npm run lint:es && npm run lint:format",
     "lint:fix": "npm run lint:es:fix && npm run lint:format:fix",
-    "type-check": "tsc"
+    "type-check": "tsc",
+    "prepare": "husky"
   },
   "dependencies": {
     "react": "^19.2.8",
@@ -45,8 +46,9 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "globals": "^17.8.0",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
-    "pre-commit": "^2.0.0",
+    "lint-staged": "^16.3.1",
     "prettier": "^3.9.6",
     "sass": "^1.102.0",
     "ts-node": "^10.9.2",
@@ -54,6 +56,12 @@
     "vite": "^8.1.5",
     "vitest": "^4.1.10"
   },
-  "pre-commit": "lint",
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix --quiet",
+      "prettier --write"
+    ],
+    "*.{scss,css,json,md}": "prettier --write"
+  },
   "license": "MIT"
 }
