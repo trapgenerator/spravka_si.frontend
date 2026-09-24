@@ -37,10 +37,6 @@ export const footerMockData = {
   ],
   socialLinks: [
     {
-      url: 'https://vmeste.com',
-      title: 'Вместе',
-    },
-    {
       type: 'vk',
       url: 'https://vk.com',
     },
@@ -53,5 +49,5 @@ export const footerMockData = {
       url: 'https://whatsup.com',
     },
   ],
-  copyrightText: '© ПАО «Северсталь» 2024',
+  copyrightText: `© ПАО «Северсталь» ${new Date().getFullYear()}`,
 }
