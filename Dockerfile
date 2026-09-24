@@ -1,5 +1,7 @@
 FROM docker.repo.severstal.severstalgroup.com/devops-public/corp-images/nginx:1.26.1-bookworm
 
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
 WORKDIR /usr/share/nginx/html
 
 COPY dist/ /usr/share/nginx/html

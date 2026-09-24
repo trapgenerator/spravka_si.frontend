@@ -1,69 +1,87 @@
-# React 19 + TypeScript + Vite — Корпоративный шаблон
+# React 19 + TypeScript + Vite — корпоративный шаблон
 
-Стартовый шаблон для фронтенд-проектов на базе React 19, TypeScript и Vite с настроенными инструментами качества кода.
+Стартовый шаблон для фронтенд-проектов на React 19. В проекте настроены TypeScript, Vite, корпоративная UI-библиотека, тесты, линтинг, форматирование, Docker-сборка и Helm chart.
 
 ## Стек
 
-| Инструмент | Версия | Назначение |
-|---|---|---|
-| React | 19 | UI-фреймворк |
-| TypeScript | 5.x | Типизация |
-| Vite | 7 | Сборка и dev-сервер |
-| svs-react-ui | 12.x | Корпоративная UI-библиотека |
-| Jest + Testing Library | 30 / 16 | Тестирование |
-| ESLint | 9 (flat config) | Линтинг |
-| Prettier | 3 | Форматирование |
-| Sass | 1.x | SCSS-модули |
-| Husky + lint-staged | 9 / 16 | Git-хуки |
+| Инструмент          | Версия     | Назначение                        |
+| ------------------- | ---------- | --------------------------------- |
+| React               | 19.2       | UI                                |
+| TypeScript          | 5.x        | Статическая типизация             |
+| Vite                | 8.x        | Сборка и dev-сервер               |
+| `svs-react-ui`      | 13.x       | Корпоративные компоненты и темы   |
+| Vitest              | 4.x        | Запуск тестов                     |
+| Testing Library     | 16.x       | Тестирование React-компонентов    |
+| ESLint              | 9.x        | Проверка кода, flat config        |
+| Prettier            | 3.x        | Форматирование                    |
+| Sass                | 1.x        | SCSS и CSS Modules                |
+| Husky + lint-staged | 9.x / 16.x | Git-хуки и проверка staged-файлов |
 
 ## Требования
 
-- Node.js ≥ 20
-- npm ≥ 10
+- Node.js 22.18 или новее в ветке 22; для ветки 24 — версия 24.11 или новее
+- npm 10+
+- доступ к корпоративному npm-репозиторию из `.npmrc`
 
 ## Быстрый старт
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
+Dev-сервер по умолчанию доступен по адресу <http://localhost:5173>.
+
 ## Команды
 
-```bash
-npm run dev          # Dev-сервер (http://localhost:5173)
-npm run build        # Production-сборка (tsc + vite build → dist/)
-npm run serve        # Предпросмотр production-сборки
-npm test             # Запуск тестов
-npm run type-check   # Проверка типов без сборки
-npm run lint         # Форматирование + линтинг с автофиксом
-npm run lint:fix     # Только ESLint с автофиксом
-npm run lint:format  # Только Prettier
-```
+| Команда                   | Описание                                      |
+| ------------------------- | --------------------------------------------- |
+| `npm run dev`             | Запустить dev-сервер                          |
+| `npm run build`           | Проверить типы и собрать приложение в `dist/` |
+| `npm run serve`           | Локально открыть production-сборку            |
+| `npm test`                | Один раз запустить все тесты                  |
+| `npm run test:watch`      | Запустить тесты в watch-режиме                |
+| `npm run type-check`      | Проверить типы без сборки                     |
+| `npm run lint`            | Проверить ESLint и форматирование             |
+| `npm run lint:fix`        | Исправить ошибки ESLint и форматирование      |
+| `npm run lint:es`         | Запустить только ESLint                       |
+| `npm run lint:es:fix`     | Запустить ESLint с автоисправлением           |
+| `npm run lint:format`     | Проверить форматирование через Prettier       |
+| `npm run lint:format:fix` | Переформатировать файлы через Prettier        |
 
 ## Структура проекта
 
-```
+```text
 src/
 ├── assets/
-│   ├── css/        # Глобальные стили
-│   └── images/     # Статические изображения
-├── components/     # React-компоненты
-└── main.tsx        # Точка входа
-jest/               # Моки для Jest (SVG и др.)
+│   ├── css/              # Глобальные стили
+│   └── images/           # Статические изображения
+├── components/           # React-компоненты и их тесты
+├── main.tsx              # Точка входа
+├── setupTests.ts         # Настройка тестового окружения
+└── vite-env.d.ts         # Типы Vite
+jest/
+└── mockSvg.tsx           # Мок SVG для тестов
+.helm/                    # Helm chart и values
 ```
 
-## Алиасы путей
+## Алиас путей
 
-В коде доступен алиас `~` для корня `src/`:
+Алиас `~` указывает на каталог `src/` и настроен одновременно в Vite и TypeScript:
 
 ```ts
-import styles from '~/assets/css/index.css'
+import '~/assets/css/index.css'
 ```
 
-## Темизация
+## Стили и темы
 
-Приложение использует CSS custom properties из `svs-react-ui` для поддержки светлой и тёмной темы. Для цветов используй токены вида `var(--theme-*)` вместо хардкода:
+Компоненты могут использовать SCSS-модули:
+
+```ts
+import styles from './Component.module.scss'
+```
+
+Для темизации подключён `DefaultThemeProvider` из `svs-react-ui`. При добавлении цветов используй токены дизайн-системы вместо захардкоженных значений:
 
 ```css
 color: var(--theme-text-body);
@@ -73,29 +91,48 @@ border-color: var(--theme-border-primary);
 
 ## Тесты
 
-Тесты запускаются через Jest + jsdom. CSS-модули замокированы через `identity-obj-proxy`, SVG — через `jest/mockSvg.tsx`.
+Тесты запускаются через Vitest в окружении `jsdom`. Матчеры `@testing-library/jest-dom` подключаются в `src/setupTests.ts`.
 
-> `svs-react-ui` подтягивает `d3` (ESM-only). В `jest.config.ts` настроены `transformIgnorePatterns` для корректной обработки этих пакетов через Babel.
+Файлы тестов размещаются рядом с исходным кодом:
 
-Файлы тестов: `src/**/*.test.{ts,tsx}` или `*.spec.{ts,tsx}`.
+```text
+src/**/*.test.{ts,tsx}
+src/**/*.spec.{ts,tsx}
+```
 
-## Git-хуки
+Пример запуска одного файла:
 
-При коммите автоматически запускается `lint-staged`:
-- `*.{ts,tsx,js,jsx}` — ESLint + Prettier
-- `*.{scss,css,json,md}` — Prettier
+```bash
+npm test -- src/components/App.test.tsx
+```
 
-## Деплой
+## Git-хук и проверки перед коммитом
 
-Сборка упаковывается в Docker-образ на базе nginx:
+Husky устанавливает Git hook через `prepare`-скрипт после `npm install` или `npm ci`. Перед каждым коммитом lint-staged запускает ESLint и Prettier только для staged-файлов.
+
+Тесты и проверку типов нужно запускать отдельно:
+
+```bash
+npm run type-check
+npm test
+```
+
+## Сборка и деплой
+
+Production-сборка создаётся в `dist/`:
 
 ```bash
 npm run build
+```
+
+Для локальной сборки Docker-образа:
+
+```bash
 docker build -t app-name .
 ```
 
-Статика раздаётся из `/usr/share/nginx/html` на порту `8080`.
+Nginx раздаёт содержимое `dist/` на порту `8080`.
 
 ## Поддержка браузеров
 
-Целевая аудитория — современные браузеры (Vite defaults). Для поддержки устаревших браузеров подключи [`@vitejs/plugin-legacy`](https://github.com/vitejs/vite/tree/main/packages/plugin-legacy).
+Используется стандартный набор современных браузеров Vite. Если проекту нужна поддержка устаревших браузеров, добавь `@vitejs/plugin-legacy` и зафиксируй целевые версии отдельно.
