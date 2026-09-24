@@ -15,6 +15,13 @@ secrets:
 
 deployment:
   replicas: 1
+  resources:
+    limits:
+      memory: 256Mi
+      cpu: 0.5
+    requests:
+      memory: 64Mi
+      cpu: 0.1
   reloadOnChange:
     enabled: true
 

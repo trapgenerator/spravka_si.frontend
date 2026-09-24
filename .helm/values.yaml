@@ -162,13 +162,13 @@ deployment:
   #       runAsUser: 1000
 
   # -- Deployment resources
-  resources: {}
-  #   limits:
-  #     memory: 256Mi
-  #     cpu: 1
-  #   requests:
-  #     memory: 128Mi
-  #     cpu: 0.1
+  resources:
+    limits:
+      memory: 256Mi
+      cpu: 0.5
+    requests:
+      memory: 64Mi
+      cpu: 0.1
 
   # -- Deployment probes
   probes: {}
