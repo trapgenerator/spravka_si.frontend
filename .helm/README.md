@@ -66,7 +66,7 @@ Generic helm chart for applications, customized for SSS
 | deployment.probes | object | `{}` | Deployment probes |
 | deployment.reloadOnChange.enabled | bool | `true` | Reloads container if configMap or secret changed |
 | deployment.replicas | int | `1` | Number of replicas for deployment |
-| deployment.resources | object | `{}` | Deployment resources |
+| deployment.resources | object | `{"limits":{"cpu":0.5,"memory":"256Mi"},"requests":{"cpu":0.1,"memory":"64Mi"}}` | Deployment resources |
 | deployment.securityContext | object | `{}` | Deployment security context |
 | deployment.strategy.rollingUpdate | object | `{"maxSurge":"25%","maxUnavailable":"25%"}` | If strategy.type is `RollingUpdate` |
 | deployment.strategy.type | string | `"RollingUpdate"` | Deployment strategy type |
