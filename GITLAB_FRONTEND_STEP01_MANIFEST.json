@@ -35,7 +35,7 @@
     {
       "path": "src/features/pulse/__tests__/api.test.ts",
       "action": "add",
-      "sha256": "531d905e90b07112f406b9491bbe1db79df2bc1c5eedb2b6184b18e770a7a13a"
+      "sha256": "86fc6f844dc600509889ad359edcb5d1f1da93e54c72fb8e05da8def8585fc78"
     },
     {
       "path": "src/features/pulse/__tests__/fixtures.ts",

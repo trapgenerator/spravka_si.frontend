@@ -29,14 +29,12 @@ test('deduplicates simultaneous reads and never sends a Jira credential', async 
 test('keeps safe backend errors instead of replacing metrics with zero', async () => {
   vi.stubGlobal(
     'fetch',
-    vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify({ request_id: 'r1', error: { code: 'JIRA_TIMEOUT', message: 'Jira не ответила' } }), {
-          status: 504,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      ),
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ request_id: 'r1', error: { code: 'JIRA_TIMEOUT', message: 'Jira не ответила' } }), {
+        status: 504,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    ),
   )
   await expect(getPortfolio()).rejects.toMatchObject({ code: 'JIRA_TIMEOUT', requestId: 'r1' })
 })

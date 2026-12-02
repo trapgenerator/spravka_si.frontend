@@ -28,20 +28,20 @@
 
 ## Файлы приложения
 
-| Действие | Файл |
-|---|---|
-| Заменить | `index.html` |
-| Заменить | `src/components/App.test.tsx` |
-| Заменить | `src/components/App.tsx` |
-| Добавить | `src/config/api.ts` |
-| Добавить | `src/features/pulse/Report.module.css` |
-| Добавить | `src/features/pulse/Report.tsx` |
+| Действие | Файл                                       |
+| -------- | ------------------------------------------ |
+| Заменить | `index.html`                               |
+| Заменить | `src/components/App.test.tsx`              |
+| Заменить | `src/components/App.tsx`                   |
+| Добавить | `src/config/api.ts`                        |
+| Добавить | `src/features/pulse/Report.module.css`     |
+| Добавить | `src/features/pulse/Report.tsx`            |
 | Добавить | `src/features/pulse/__tests__/api.test.ts` |
 | Добавить | `src/features/pulse/__tests__/fixtures.ts` |
-| Добавить | `src/features/pulse/api.ts` |
-| Добавить | `src/features/pulse/format.ts` |
-| Добавить | `src/features/pulse/types.ts` |
-| Добавить | `src/features/pulse/useReport.ts` |
+| Добавить | `src/features/pulse/api.ts`                |
+| Добавить | `src/features/pulse/format.ts`             |
+| Добавить | `src/features/pulse/types.ts`              |
+| Добавить | `src/features/pulse/useReport.ts`          |
 
 ## Адреса и секреты
 
