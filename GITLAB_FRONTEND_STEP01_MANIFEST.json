@@ -1,0 +1,69 @@
+{
+  "target_repository": "frontend",
+  "target_branch": "dev",
+  "files": [
+    {
+      "path": "index.html",
+      "action": "replace",
+      "sha256": "961af0384d8b6d8df55bb141244a7db28bb3ebd37626388494376c2374218669"
+    },
+    {
+      "path": "src/components/App.test.tsx",
+      "action": "replace",
+      "sha256": "a5af5370abafbd645df0ea2b84766c454fb8272bc6e84ba1d7e8ba7aebe0bdc0"
+    },
+    {
+      "path": "src/components/App.tsx",
+      "action": "replace",
+      "sha256": "798281b02e41ae88a5a4286d4d9f4eba33d1a3553525c90c84477edeea154dc3"
+    },
+    {
+      "path": "src/config/api.ts",
+      "action": "add",
+      "sha256": "e53532cebfc2293c1ffc27096766a7e90bc428d11a1d3a72052ed6581db3d8ad"
+    },
+    {
+      "path": "src/features/pulse/Report.module.css",
+      "action": "add",
+      "sha256": "5904d4c5094225e40057862c8ccca62778b8378bb31c5d1b624768bd2fe3b658"
+    },
+    {
+      "path": "src/features/pulse/Report.tsx",
+      "action": "add",
+      "sha256": "136a65c7813bdb5758232b7917d4c24167d7cc3a2e87df7e58bf8a8e1c8d9c38"
+    },
+    {
+      "path": "src/features/pulse/__tests__/api.test.ts",
+      "action": "add",
+      "sha256": "531d905e90b07112f406b9491bbe1db79df2bc1c5eedb2b6184b18e770a7a13a"
+    },
+    {
+      "path": "src/features/pulse/__tests__/fixtures.ts",
+      "action": "add",
+      "sha256": "a149ac6b7fb6625dcf1dbf162893a92b5ab96c6f819c7aae7ebf90b96d0de62d"
+    },
+    {
+      "path": "src/features/pulse/api.ts",
+      "action": "add",
+      "sha256": "8aeafac27b65dd560cd85b9db0b91f6b2cd60c2d704ac850ec7f8db01145436e"
+    },
+    {
+      "path": "src/features/pulse/format.ts",
+      "action": "add",
+      "sha256": "02a9a486885bbc24bb3ed88dbc4b96dc2178c7f5cf6fb5637d8831b9fd7be2c0"
+    },
+    {
+      "path": "src/features/pulse/types.ts",
+      "action": "add",
+      "sha256": "8c109d7f9a09ca2d45f49a806858aea212e52e914ab31a59d04109da8deab8fd"
+    },
+    {
+      "path": "src/features/pulse/useReport.ts",
+      "action": "add",
+      "sha256": "31cd9ea33683eb47a7499bb6bda2f825f2bc366a613f22d3684dd0041ec65e64"
+    }
+  ],
+  "new_secrets": [],
+  "protected_files_match_baseline": 78,
+  "infrastructure_changes": false
+}
