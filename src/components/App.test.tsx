@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
+import { effectsUnavailable } from '../features/pulse/__tests__/effectsFixtures'
 import { deadlines, movement, movementLoading, movementReady, portfolio, reply } from '../features/pulse/__tests__/fixtures'
 import { App } from './App'
 
@@ -14,7 +15,11 @@ test('renders the reference report with live metrics and honest pending sections
     vi
       .fn()
       .mockImplementation((url: string) =>
-        Promise.resolve(url.endsWith('/movement/load') ? movementReady() : reply(url.endsWith('/portfolio') ? portfolio : deadlines)),
+        Promise.resolve(
+          url.endsWith('/movement/load')
+            ? movementReady()
+            : reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines),
+        ),
       ),
   )
   render(<App />)
@@ -24,7 +29,7 @@ test('renders the reference report with live metrics and honest pending sections
   expect(screen.getByText('89%')).toBeInTheDocument()
   expect(await screen.findByText('Неделя: 30.11.2026 — 06.12.2026 · МСК')).toBeInTheDocument()
   expect(screen.queryByText('Ожидает подключения истории')).not.toBeInTheDocument()
-  expect(screen.getAllByText('Excel map_cv ещё не подключён')).toHaveLength(2)
+  expect(await screen.findByText(/Общее хранилище ещё не подключено/)).toBeInTheDocument()
   expect(screen.queryByText('184')).not.toBeInTheDocument()
   expect(screen.queryByText('8,6 млрд ₽')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Печать' })).toBeInTheDocument()
@@ -36,7 +41,11 @@ test('one unavailable source does not hide the other or invent zeroes', async ()
     vi
       .fn()
       .mockImplementation((url: string) =>
-        url.endsWith('/portfolio') ? Promise.resolve(reply(portfolio)) : Promise.reject(new Error('offline')),
+        url.endsWith('/effects')
+          ? Promise.resolve(reply(effectsUnavailable))
+          : url.endsWith('/portfolio')
+            ? Promise.resolve(reply(portfolio))
+            : Promise.reject(new Error('offline')),
       ),
   )
   render(<App />)
@@ -63,7 +72,11 @@ test('unverified movement stays unknown while current portfolio and deadlines re
     vi
       .fn()
       .mockImplementation((url: string) =>
-        Promise.resolve(url.endsWith('/movement/load') ? movementReady(review) : reply(url.endsWith('/portfolio') ? portfolio : deadlines)),
+        Promise.resolve(
+          url.endsWith('/movement/load')
+            ? movementReady(review)
+            : reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines),
+        ),
       ),
   )
   render(<App />)
@@ -79,7 +92,8 @@ test('shows progress without partial metrics and retries only movement from the 
   let step = 0
   const bodies: unknown[] = []
   const fetcher = vi.fn().mockImplementation((url: string, options: RequestInit) => {
-    if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
+    if (!url.endsWith('/movement/load'))
+      return Promise.resolve(reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines))
     bodies.push(JSON.parse(options.body as string))
     step++
     if (step === 1) return Promise.resolve(movementLoading())
@@ -107,7 +121,8 @@ test('loading reports progress while the other report sources stay visible, and 
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation((url: string, options: RequestInit) => {
-      if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
+      if (!url.endsWith('/movement/load'))
+        return Promise.resolve(reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines))
       if (++reads === 1) return Promise.resolve(movementLoading())
       signal = options.signal as AbortSignal
       return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))

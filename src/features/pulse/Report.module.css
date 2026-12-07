@@ -332,6 +332,92 @@
   font-size: 13px;
   color: #687890;
 }
+.effectsToolbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.effectsToolbar p {
+  margin: 0;
+}
+.effectsToolbar > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.effectsUpload {
+  border: 1px solid #dfe7f1;
+  border-radius: 7px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #f8fafc;
+  font-size: 14px;
+}
+.effectsUpload p {
+  margin: 0 0 12px;
+}
+.effectsUpload label {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+.effectsUpload input {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  padding: 8px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #c8d5e4;
+  border-radius: 5px;
+}
+.effectsUpload input:focus-visible {
+  outline: 3px solid #82b2e8;
+  outline-offset: 2px;
+}
+.effectsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  table-layout: fixed;
+}
+.effectsTable caption {
+  text-align: left;
+  color: #536d8b;
+  margin-bottom: 8px;
+}
+.effectsTable th,
+.effectsTable td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.effectsTable th:first-child {
+  text-align: left;
+  width: 42%;
+}
+.effectsTable thead {
+  background: #f0f5fb;
+  color: var(--navy);
+}
+.effectsTable tbody th {
+  font-weight: normal;
+}
+.effectsTable strong {
+  color: var(--navy);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.effectsTable small {
+  display: block;
+  color: #785727;
+  font-size: 12px;
+}
 .intro {
   font-size: 14px;
   color: #536b88;
@@ -605,6 +691,34 @@
   }
 }
 @media print {
+  .effectsBlock,
+  .effectsTable {
+    break-inside: avoid;
+  }
+  .effectsToolbar {
+    margin-bottom: 6px;
+  }
+  .effectsTable th,
+  .effectsTable td {
+    padding: 5px 8px;
+  }
+  .effectsTable,
+  .effectsTable caption {
+    font-size: 12px;
+  }
+  .effectsTable caption {
+    margin-bottom: 4px;
+  }
+  .effectsTable strong {
+    font-size: 16px;
+  }
+  .effectsBlock .source {
+    margin-top: 5px;
+  }
+  .effectsToolbar > div,
+  .effectsUpload {
+    display: none;
+  }
   .page {
     padding: 0;
     background: #fff;
@@ -660,7 +774,12 @@
     color: inherit;
   }
   .section {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
+    padding-top: 12px;
+  }
+  .section h2 {
+    margin-bottom: 8px;
+    break-after: avoid;
   }
   .gate h3 {
     min-height: 52px;

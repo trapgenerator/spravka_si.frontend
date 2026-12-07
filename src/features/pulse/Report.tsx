@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 
+import { EffectsBlock } from './Effects'
 import { day, days, jiraLink, number, updated, word } from './format'
 import { MovementBlock } from './Movement'
 import { PortfolioBlock } from './Portfolio'
@@ -164,6 +166,7 @@ function Quality({ data, invalidSap, duplicateSap }: { data: Deadlines | null; i
 }
 
 export function Report() {
+  const [effectsRefresh, setEffectsRefresh] = useState(0)
   const { portfolio, deadlines, movement, busy, refresh, retryMovement } = useReport()
   const p = portfolio.data
   const d = deadlines.data
@@ -174,7 +177,14 @@ export function Report() {
         <div className={styles.actions}>
           <span>Рабочая версия справки</span>
           <div>
-            <button type='button' disabled={busy} onClick={refresh}>
+            <button
+              type='button'
+              disabled={busy}
+              onClick={() => {
+                refresh()
+                setEffectsRefresh((version) => version + 1)
+              }}
+            >
               {busy ? 'Обновляем…' : 'Обновить'}
             </button>
             <button type='button' onClick={() => window.print()}>
@@ -203,15 +213,7 @@ export function Report() {
               {movement.data && <MovementBlock data={movement.data} />}
             </Section>
             <Section index='03' title='Эффекты портфеля с конверсией'>
-              <div className={styles.moneyGrid}>
-                {[2027, 2030].map((year) => (
-                  <div className={styles.money} key={year}>
-                    <span>{year} · эффект с конверсией</span>
-                    <strong>—</strong>
-                    <small>Excel map_cv ещё не подключён</small>
-                  </div>
-                ))}
-              </div>
+              <EffectsBlock refreshKey={effectsRefresh} />
             </Section>
             <Section index='04' title='Контроль итоговых вех L1–L5'>
               <RemoteStatus state={deadlines} retry={refresh} />
@@ -307,7 +309,7 @@ export function Report() {
             </Section>
             <footer className={styles.bottom}>
               Источники: Jira — портфель, история переходов, проектные вехи и сроки. SAP ID и Epic key — разные единицы счёта. Разница
-              размера портфеля к прошлой неделе и финансовые эффекты появятся после подключения соответствующих источников. Историческая
+              размера портфеля к прошлой неделе появится после подключения недельных снимков. Эффекты — месячная загрузка XLSB. Историческая
               своевременность, TTM и рейтинг дисциплины не рассчитываются.
             </footer>
           </div>
