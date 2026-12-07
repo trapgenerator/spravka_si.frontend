@@ -1,4 +1,22 @@
-import type { Deadlines, Portfolio } from '../types'
+import type { Deadlines, Movement, Portfolio } from '../types'
+
+export const movement: Movement = {
+  source: 'jira',
+  is_demo: false,
+  history_source: 'jira_rest_changelog',
+  calculation_status: 'calculated',
+  unit: 'epic_key',
+  week_start: '2026-11-30',
+  week_end: '2026-12-06',
+  week_end_exclusive: '2026-12-07',
+  time_zone: 'Europe/Moscow',
+  jira_base_url: 'https://jira.severstal.com',
+  fetched_at: '2026-12-07T06:00:00Z',
+  source_epics_received: 20,
+  verified_epics: 20,
+  first_reached_by_stage: { L1: 1, L2: 2, L3: 0, L4: 3, L5: 0 },
+  quality: { epics_with_history_issues: 0, issues_by_reason: {}, examples: {} },
+}
 
 export const portfolio: Portfolio = {
   source: 'jira',

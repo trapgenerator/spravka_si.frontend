@@ -1,5 +1,5 @@
 import { API_BASE_URL } from '../../config/api'
-import type { Deadlines, Portfolio } from './types'
+import type { Deadlines, Movement, Portfolio } from './types'
 import { STAGES } from './types'
 
 export class ReportError extends Error {
@@ -100,6 +100,37 @@ export function decodeDeadlines(value: unknown): Deadlines {
   return value as unknown as Deadlines
 }
 
+export function decodeMovement(value: unknown): Movement {
+  if (
+    !object(value) ||
+    value.source !== 'jira' ||
+    value.is_demo !== false ||
+    value.history_source !== 'jira_rest_changelog' ||
+    value.unit !== 'epic_key' ||
+    !['calculated', 'requires_history_review'].includes(String(value.calculation_status)) ||
+    !['week_start', 'week_end', 'week_end_exclusive', 'time_zone', 'jira_base_url', 'fetched_at'].every((key) => text(value[key])) ||
+    !count(value.source_epics_received) ||
+    !count(value.verified_epics) ||
+    !object(value.first_reached_by_stage) ||
+    !object(value.quality) ||
+    !count(value.quality.epics_with_history_issues) ||
+    !counts(value.quality.issues_by_reason) ||
+    !object(value.quality.examples) ||
+    !Object.values(value.quality.examples).every((list) => Array.isArray(list) && list.every(text)) ||
+    value.verified_epics + value.quality.epics_with_history_issues !== value.source_epics_received
+  )
+    throw invalid()
+  const complete = value.calculation_status === 'calculated'
+  if (
+    complete !== (value.quality.epics_with_history_issues === 0) ||
+    !STAGES.filter((stage) => stage !== 'L6').every((stage) =>
+      complete ? count((value.first_reached_by_stage as JsonObject)[stage]) : (value.first_reached_by_stage as JsonObject)[stage] === null,
+    )
+  )
+    throw invalid()
+  return value as unknown as Movement
+}
+
 const pending = new Map<string, Promise<unknown>>()
 
 function request<T>(endpoint: string, decode: (value: unknown) => T): Promise<T> {
@@ -138,3 +169,4 @@ function request<T>(endpoint: string, decode: (value: unknown) => T): Promise<T>
 
 export const getPortfolio = () => request('portfolio', decodePortfolio)
 export const getDeadlines = () => request('deadlines', decodeDeadlines)
+export const getMovement = () => request('movement', decodeMovement)

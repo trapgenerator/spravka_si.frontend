@@ -1,6 +1,6 @@
-import { decodeDeadlines, decodePortfolio, getPortfolio } from '../api'
+import { decodeDeadlines, decodeMovement, decodePortfolio, getPortfolio } from '../api'
 import { day, jiraLink, word } from '../format'
-import { deadlines, portfolio, reply } from './fixtures'
+import { deadlines, movement, portfolio, reply } from './fixtures'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -51,4 +51,11 @@ test('builds only HTTPS Jira links with actual issue keys', () => {
   expect(jiraLink('https://jira.severstal.com', 'MAVTO-90001')).toBe('https://jira.severstal.com/browse/MAVTO-90001')
   expect(jiraLink('javascript:alert(1)', 'MAVTO-1')).toBeUndefined()
   expect(jiraLink('https://jira.severstal.com', '../other')).toBeUndefined()
+})
+
+test('movement accepts calculated zeroes but refuses ambiguous or partial totals', () => {
+  expect(decodeMovement(movement).first_reached_by_stage.L3).toBe(0)
+  expect(() => decodeMovement({ ...movement, first_reached_by_stage: { L1: 1 } })).toThrow()
+  expect(() => decodeMovement({ ...movement, calculation_status: 'requires_history_review' })).toThrow()
+  expect(() => decodeMovement({ ...movement, source: 'demo', is_demo: true })).toThrow()
 })

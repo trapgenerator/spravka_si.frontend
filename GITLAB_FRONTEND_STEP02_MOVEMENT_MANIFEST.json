@@ -1,0 +1,57 @@
+{
+  "target_repository": "frontend",
+  "target_branch": "dev",
+  "based_on": "frontend step01 + lint fix",
+  "application_files": [
+    {
+      "path": "src/components/App.test.tsx",
+      "action": "replace",
+      "sha256": "120fc4e41c30296b3d56d813ea691bb0d20bc926415f7c02c050bf8329cf3e15",
+      "previous_sha256": "a5af5370abafbd645df0ea2b84766c454fb8272bc6e84ba1d7e8ba7aebe0bdc0"
+    },
+    {
+      "path": "src/features/pulse/Movement.tsx",
+      "action": "add",
+      "sha256": "596dc57f84c6528e958c694dfe670ea5727f5383c124067fef3c9d5b81949cbe"
+    },
+    {
+      "path": "src/features/pulse/Report.tsx",
+      "action": "replace",
+      "sha256": "52045de5223427b06a33a09d39b4762660f601402d3fad39841434491134e29c",
+      "previous_sha256": "136a65c7813bdb5758232b7917d4c24167d7cc3a2e87df7e58bf8a8e1c8d9c38"
+    },
+    {
+      "path": "src/features/pulse/__tests__/api.test.ts",
+      "action": "replace",
+      "sha256": "8a9a892e4562ceaf4240bc9adcc52e8a4dfc45453c6bc30fb52aec84f6866549",
+      "previous_sha256": "86fc6f844dc600509889ad359edcb5d1f1da93e54c72fb8e05da8def8585fc78"
+    },
+    {
+      "path": "src/features/pulse/__tests__/fixtures.ts",
+      "action": "replace",
+      "sha256": "fc3c3fd6da32879123e06c8f11f9fc039125921962de0dc9f64aed860b93e9db",
+      "previous_sha256": "a149ac6b7fb6625dcf1dbf162893a92b5ab96c6f819c7aae7ebf90b96d0de62d"
+    },
+    {
+      "path": "src/features/pulse/api.ts",
+      "action": "replace",
+      "sha256": "aa848076cad0bc77e243bd528a1e292eb0630138c26082c110dc6acf7ae7ec68",
+      "previous_sha256": "8aeafac27b65dd560cd85b9db0b91f6b2cd60c2d704ac850ec7f8db01145436e"
+    },
+    {
+      "path": "src/features/pulse/types.ts",
+      "action": "replace",
+      "sha256": "efa1f7e37d0c64437571fcd25bd4c875425919e2c51da7f3bf7c56ed219d7aa8",
+      "previous_sha256": "8c109d7f9a09ca2d45f49a806858aea212e52e914ab31a59d04109da8deab8fd"
+    },
+    {
+      "path": "src/features/pulse/useReport.ts",
+      "action": "replace",
+      "sha256": "3dab8061089e610366846e04e81fcda2229d1625f01787128586446a5c1646b5",
+      "previous_sha256": "31cd9ea33683eb47a7499bb6bda2f825f2bc366a613f22d3684dd0041ec65e64"
+    }
+  ],
+  "infrastructure_changes": false,
+  "new_secrets": [],
+  "protected_files_match_baseline": 78
+}

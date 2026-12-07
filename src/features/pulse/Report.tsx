@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { day, days, jiraLink, number, updated, word } from './format'
+import { MovementBlock } from './Movement'
 import styles from './Report.module.css'
 import type { ActiveStage, Deadlines, PriorityRisk } from './types'
 import { STAGES } from './types'
@@ -165,7 +166,7 @@ function Quality({ data, invalidSap, duplicateSap }: { data: Deadlines | null; i
 }
 
 export function Report() {
-  const { portfolio, deadlines, busy, refresh } = useReport()
+  const { portfolio, deadlines, movement, busy, refresh } = useReport()
   const p = portfolio.data
   const d = deadlines.data
   const timeZone = d?.time_zone ?? 'Europe/Moscow'
@@ -199,9 +200,7 @@ export function Report() {
             </div>
           </header>
           <div className={styles.body}>
-            <div className={styles.notice}>
-              Портфель и сроки — данные Jira. Недельная история и финансовый источник ожидают подключения.
-            </div>
+            <div className={styles.notice}>Портфель, история переходов и сроки — данные Jira. Финансовый источник ожидает подключения.</div>
             <div className={styles.summary} aria-live='polite'>
               <div className={styles.eyebrow}>Главное по текущему срезу</div>
               <strong>{summary}</strong>
@@ -255,19 +254,8 @@ export function Report() {
               )}
             </Section>
             <Section index='02' title='Движение бизнес-кейсов за неделю'>
-              <div className={styles.pendingLabel}>Ожидает подключения истории</div>
-              <div className={styles.moves}>
-                {['Взято в работу', 'Достигли L2', 'Достигли L3', 'Достигли L4', 'Достигли L5'].map((label, index) => (
-                  <div className={styles.move} key={label}>
-                    <span>L{index + 1}</span>
-                    <strong>—</strong>
-                    <small>{label}</small>
-                  </div>
-                ))}
-              </div>
-              <p className={styles.mini}>
-                Первое достижение стадий за неделю требует проверенной истории событий. По текущей стадии движение не восстанавливается.
-              </p>
+              <RemoteStatus state={movement} retry={refresh} />
+              {movement.data && <MovementBlock data={movement.data} />}
             </Section>
             <Section index='03' title='Эффекты портфеля с конверсией'>
               <div className={styles.moneyGrid}>
@@ -377,9 +365,9 @@ export function Report() {
               <p className={styles.mini}>Вопросы составлены по текущим отклонениям. Причины задержек без подтверждения не приписываются.</p>
             </Section>
             <footer className={styles.bottom}>
-              Источники: Jira — портфель, проектные вехи и сроки. SAP ID и Epic key — разные единицы счёта. Недельная динамика и финансовые
-              эффекты появятся после подключения соответствующих источников. Историческая своевременность, TTM и рейтинг дисциплины не
-              рассчитываются.
+              Источники: Jira — портфель, история переходов, проектные вехи и сроки. SAP ID и Epic key — разные единицы счёта. Разница
+              размера портфеля к прошлой неделе и финансовые эффекты появятся после подключения соответствующих источников. Историческая
+              своевременность, TTM и рейтинг дисциплины не рассчитываются.
             </footer>
           </div>
         </article>

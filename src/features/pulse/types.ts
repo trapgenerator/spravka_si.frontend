@@ -2,6 +2,28 @@ export const STAGES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'] as const
 export type Stage = (typeof STAGES)[number]
 export type ActiveStage = Exclude<Stage, 'L6'>
 
+export interface Movement {
+  source: 'jira'
+  is_demo: false
+  history_source: 'jira_rest_changelog'
+  calculation_status: 'calculated' | 'requires_history_review'
+  unit: 'epic_key'
+  week_start: string
+  week_end: string
+  week_end_exclusive: string
+  time_zone: string
+  jira_base_url: string
+  fetched_at: string
+  source_epics_received: number
+  verified_epics: number
+  first_reached_by_stage: Record<ActiveStage, number | null>
+  quality: {
+    epics_with_history_issues: number
+    issues_by_reason: Record<string, number>
+    examples: Record<string, string[]>
+  }
+}
+
 export interface Portfolio {
   source: 'jira'
   is_demo: false
