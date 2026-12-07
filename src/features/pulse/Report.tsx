@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { day, days, jiraLink, number, updated, word } from './format'
 import { MovementBlock } from './Movement'
+import { PortfolioBlock } from './Portfolio'
 import styles from './Report.module.css'
 import type { ActiveStage, Deadlines, PriorityRisk } from './types'
 import { STAGES } from './types'
@@ -109,21 +110,10 @@ function GateCards({ data }: { data: Deadlines }) {
                 <br />
                 Без срока: {number(card.no_due)}
               </div>
-              {(card.missing_final > 0 || card.duplicate_final > 0 || card.invalid_due > 0) && (
-                <div className={styles.gquality}>
-                  {card.missing_final > 0 && <div>Нет итоговой: {number(card.missing_final)}</div>}
-                  {card.duplicate_final > 0 && <div>Повторы: {number(card.duplicate_final)}</div>}
-                  {card.invalid_due > 0 && <div>Ошибки дат: {number(card.invalid_due)}</div>}
-                </div>
-              )}
             </article>
           )
         })}
       </div>
-      <p className={styles.mini}>
-        Для каждой стадии учитывается её точная итоговая веха. Закрытая веха со сроком — без текущей просрочки. Пустые сроки, отсутствующие
-        и повторяющиеся итоговые вехи исключены из знаменателя.
-      </p>
     </>
   )
 }
@@ -178,9 +168,6 @@ export function Report() {
   const p = portfolio.data
   const d = deadlines.data
   const timeZone = d?.time_zone ?? 'Europe/Moscow'
-  const summary = p
-    ? `В портфеле ${number(p.total_initiatives)} ${word(p.total_initiatives, ['инициатива', 'инициативы', 'инициатив'])} по уникальным SAP ID.`
-    : 'Справка по текущему портфелю и срокам инициатив.'
   return (
     <main className={styles.page}>
       <div className={styles.wrap}>
@@ -204,62 +191,12 @@ export function Report() {
             <div className={styles.meta}>
               <strong>{d ? day(d.as_of_date) : updated(p?.fetched_at)}</strong>
               <span>Текущий срез Jira</span>
-              <small>{timeZone}</small>
             </div>
           </header>
           <div className={styles.body}>
-            <div className={styles.notice}>Портфель, история переходов и сроки — данные Jira. Финансовый источник ожидает подключения.</div>
-            <div className={styles.summary} aria-live='polite'>
-              <div className={styles.eyebrow}>Главное по текущему срезу</div>
-              <strong>{summary}</strong>
-              <p>
-                {d
-                  ? `В L3–L4: ${number(d.risks.overdue_epics)} ${word(d.risks.overdue_epics, ['эпик', 'эпика', 'эпиков'])} с просрочками и ${number(d.risks.no_due_epics)} без сроков активных вех.`
-                  : 'Показатели появятся после загрузки соответствующего источника.'}
-              </p>
-            </div>
             <Section index='01' title='Состояние портфеля'>
               <RemoteStatus state={portfolio} retry={refresh} />
-              {p && (
-                <>
-                  <div className={styles.row}>
-                    <div>
-                      <strong className={styles.hero}>{number(p.total_initiatives)}</strong>{' '}
-                      <span className={styles.heroLabel}>
-                        {word(p.total_initiatives, ['инициатива', 'инициативы', 'инициатив'])} в портфеле L1–L6
-                      </span>
-                    </div>
-                    <span className={styles.muted}>
-                      {p.weekly_change === null
-                        ? 'Динамика пока не рассчитана'
-                        : `${p.weekly_change > 0 ? '+' : ''}${number(p.weekly_change)} за неделю`}
-                    </span>
-                  </div>
-                  <div className={styles.pills}>
-                    {['НВП', 'Решение'].map((kind) => (
-                      <span className={styles.pill} key={kind}>
-                        {kind} <b>{number(p.by_type[kind])}</b>
-                      </span>
-                    ))}
-                    {STAGES.map((stage) => (
-                      <span className={styles.pill} key={stage}>
-                        {stage} <b>{number(p.by_stage[stage])}</b>
-                      </span>
-                    ))}
-                  </div>
-                  <p className={styles.mini}>
-                    <b>По управлениям:</b>{' '}
-                    {Object.entries(p.by_management)
-                      .map(([label, value]) => `${label} — ${number(value)}`)
-                      .join(' · ') || 'Нет инициатив в выбранном портфеле.'}
-                  </p>
-                  <p className={styles.mini}>
-                    Единица портфеля — уникальный SAP ID. В работе с данными: {number(p.total_epics)}{' '}
-                    {word(p.total_epics, ['эпик', 'эпика', 'эпиков'])} L1–L6. Группы по стадиям, типам и управлениям могут пересекаться.
-                  </p>
-                  <p className={styles.source}>Портфель обновлён: {updated(p.fetched_at, timeZone)}</p>
-                </>
-              )}
+              {p && <PortfolioBlock data={p} />}
             </Section>
             <Section index='02' title='Движение бизнес-кейсов за неделю'>
               <RemoteStatus state={movement} retry={retryMovement} />
@@ -275,10 +212,6 @@ export function Report() {
                   </div>
                 ))}
               </div>
-              <p className={styles.mini}>
-                Источник — согласованная месячная версия map_cv. Коэффициенты: L0 — 0; L1–L2 — 0,3; L3–L4 — 0,6; L5–L6 — 1,0. Годы
-                рассчитываются независимо.
-              </p>
             </Section>
             <Section index='04' title='Контроль итоговых вех L1–L5'>
               <RemoteStatus state={deadlines} retry={refresh} />

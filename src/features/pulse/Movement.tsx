@@ -1,4 +1,4 @@
-import { day, jiraLink, number, updated } from './format'
+import { day, jiraLink, number } from './format'
 import styles from './Report.module.css'
 import type { ActiveStage, Movement } from './types'
 
@@ -46,10 +46,6 @@ export function MovementBlock({ data }: { data: Movement }) {
           </div>
         ))}
       </div>
-      <p className={styles.mini}>
-        Первое достижение стадии за всю историю эпика. Повторные входы не увеличивают показатель. Единица — ключ эпика, независимо от SAP ID
-        и текущей стадии.
-      </p>
       {review && (
         <details className={styles.quality}>
           <summary>Проверить историю</summary>
@@ -75,10 +71,6 @@ export function MovementBlock({ data }: { data: Movement }) {
           <p className={styles.mini}>Показаны примеры проблемных эпиков. Их историю нужно сверить в Jira.</p>
         </details>
       )}
-      <p className={styles.source}>
-        История обновлена: {updated(data.fetched_at, data.time_zone)}. Проверено эпиков: {number(data.verified_epics)} из{' '}
-        {number(data.source_epics_received)}.
-      </p>
     </>
   )
 }

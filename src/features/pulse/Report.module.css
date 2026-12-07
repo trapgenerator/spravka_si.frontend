@@ -100,18 +100,12 @@
   white-space: nowrap;
 }
 .meta strong,
-.meta span,
-.meta small {
+.meta span {
   display: block;
 }
 .meta strong {
   color: #fff;
   font-size: 16px;
-}
-.meta small {
-  margin-top: 5px;
-  color: #b9cce1;
-  font-size: 12px;
 }
 .body {
   padding: 21px 32px 28px;
@@ -124,28 +118,6 @@
   padding: 10px 12px;
   border-radius: 6px;
   margin: 0 0 16px;
-}
-.summary {
-  background: #f2f6fb;
-  border-left: 4px solid #3976b6;
-  padding: 15px 18px;
-  margin-bottom: 22px;
-}
-.eyebrow {
-  color: #5a7190;
-  letter-spacing: 0.7px;
-  font-weight: 800;
-  font-size: 12px;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-}
-.summary strong {
-  font-size: 16px;
-}
-.summary p {
-  margin: 5px 0 0;
-  color: #4f6581;
-  font-size: 14px;
 }
 .section {
   margin: 0 0 23px;
@@ -164,40 +136,130 @@
   font-size: 13px;
   margin-right: 10px;
 }
-.row {
-  display: flex;
-  justify-content: space-between;
+.portfolioOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 16px;
-  align-items: baseline;
-  flex-wrap: wrap;
 }
-.hero {
-  font-size: 38px;
-  line-height: 1;
-  font-weight: 800;
+.portfolioTotal {
+  padding: 16px 18px;
+  border: 1px solid #dfe8f3;
+  border-radius: 8px;
+  background: #f0f5fb;
+}
+.portfolioTotal strong,
+.portfolioTotal span,
+.portfolioTotal small {
+  display: block;
+}
+.portfolioTotal strong {
+  font-size: 40px;
+  line-height: 1.1;
   letter-spacing: -0.8px;
   color: var(--navy);
 }
-.heroLabel,
-.muted {
+.portfolioTotal span {
+  margin-top: 6px;
   font-size: 14px;
-  color: #5e6f86;
+  color: #3f5877;
 }
-.pills {
-  margin: 12px 0 0;
+.portfolioTotal small {
+  margin-top: 2px;
+  color: #687890;
+  font-size: 12px;
+}
+.portfolioKinds {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  flex-direction: column;
 }
-.pill {
+.groupTitle {
+  margin: 0 0 9px;
+  color: #536d8b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.portfolioKinds dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  flex: 1;
+}
+.portfolioKinds dl > div {
+  border: 1px solid #e3eaf3;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #f8fafc;
+}
+.portfolioKinds dt {
   font-size: 14px;
-  padding: 5px 9px;
-  background: #eaf0f7;
-  border-radius: 5px;
-  color: #3c526e;
+  color: #536d8b;
 }
-.pill b {
-  color: #183153;
+.portfolioKinds dd {
+  margin: 4px 0 0;
+  color: var(--navy);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.portfolioGroup {
+  margin-top: 18px;
+}
+.portfolioStages {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.portfolioStages > div {
+  padding: 9px 12px;
+  background: #f5f8fc;
+  border: 1px solid #e7edf4;
+  border-radius: 7px;
+}
+.portfolioStages dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: #536d8b;
+}
+.portfolioStages dd {
+  margin: 3px 0 0;
+  color: var(--navy);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.managements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0;
+}
+.managements > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 0;
+  font-size: 14px;
+}
+.managements dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #4a607d;
+}
+.managements dd {
+  margin: 0;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.portfolioChange {
+  margin: 9px 0 0;
+  color: #536d8b;
+  font-size: 13px;
 }
 .mini,
 .source {
@@ -327,13 +389,6 @@
 }
 .bad {
   color: var(--red);
-}
-.gquality {
-  font-size: 12px;
-  color: #946215;
-  margin-top: 6px;
-  border-top: 1px solid #e3e8ef;
-  padding-top: 6px;
 }
 .risks {
   display: grid;
@@ -502,6 +557,16 @@
   .body {
     padding: 17px;
   }
+  .portfolioOverview {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .portfolioStages {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .managements {
+    grid-template-columns: 1fr;
+  }
   .moves {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -538,9 +603,6 @@
   .section {
     margin-bottom: 20px;
   }
-  .hero {
-    font-size: 34px;
-  }
 }
 @media print {
   .page {
@@ -562,11 +624,12 @@
   }
   .top,
   .notice,
-  .summary,
   .move,
   .risk,
   .money,
-  .pill {
+  .portfolioTotal,
+  .portfolioKinds dl > div,
+  .portfolioStages > div {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -578,7 +641,10 @@
   }
   .gate,
   .risk,
-  .issue {
+  .issue,
+  .money,
+  .portfolioOverview,
+  .portfolioGroup {
     break-inside: avoid;
   }
   .quality:not([open]) {
