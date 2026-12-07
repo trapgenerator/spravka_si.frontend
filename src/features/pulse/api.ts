@@ -7,6 +7,7 @@ export class ReportError extends Error {
     message: string,
     readonly code = 'NETWORK_ERROR',
     readonly requestId?: string,
+    readonly status?: number,
   ) {
     super(message)
     this.name = 'ReportError'
@@ -133,6 +134,31 @@ export function decodeMovement(value: unknown): Movement {
 
 const pending = new Map<string, Promise<unknown>>()
 
+export async function readReportResponse(response: Response): Promise<unknown> {
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    if (!response.ok)
+      throw new ReportError('Сервер временно недоступен. Повторите загрузку.', `HTTP_${response.status}`, undefined, response.status)
+    throw invalid()
+  }
+  let envelope: unknown
+  try {
+    envelope = await response.json()
+  } catch {
+    throw invalid()
+  }
+  if (!object(envelope)) throw invalid()
+  if (!response.ok) {
+    const error = object(envelope.error) ? envelope.error : {}
+    throw new ReportError(
+      text(error.message) ? error.message : 'Backend не смог подготовить данные.',
+      text(error.code) ? error.code : `HTTP_${response.status}`,
+      text(envelope.request_id) ? envelope.request_id : undefined,
+      response.status,
+    )
+  }
+  return envelope.data
+}
+
 function request<T>(endpoint: string, decode: (value: unknown) => T): Promise<T> {
   const existing = pending.get(endpoint)
   if (existing) return existing as Promise<T>
@@ -145,18 +171,7 @@ function request<T>(endpoint: string, decode: (value: unknown) => T): Promise<T>
         cache: 'no-store',
         redirect: 'error',
       })
-      if (!response.headers.get('content-type')?.includes('application/json')) throw invalid()
-      const envelope: unknown = await response.json()
-      if (!object(envelope)) throw invalid()
-      if (!response.ok) {
-        const error = object(envelope.error) ? envelope.error : {}
-        throw new ReportError(
-          text(error.message) ? error.message : 'Backend не смог подготовить данные.',
-          text(error.code) ? error.code : `HTTP_${response.status}`,
-          text(envelope.request_id) ? envelope.request_id : undefined,
-        )
-      }
-      return decode(envelope.data)
+      return decode(await readReportResponse(response))
     } catch (error) {
       if (error instanceof ReportError) throw error
       throw new ReportError('Не удалось получить данные. Проверьте доступ к корпоративной сети и повторите запрос.')
@@ -169,4 +184,3 @@ function request<T>(endpoint: string, decode: (value: unknown) => T): Promise<T>
 
 export const getPortfolio = () => request('portfolio', decodePortfolio)
 export const getDeadlines = () => request('deadlines', decodeDeadlines)
-export const getMovement = () => request('movement', decodeMovement)

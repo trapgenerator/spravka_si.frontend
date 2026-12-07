@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getDeadlines, getMovement, getPortfolio, ReportError } from './api'
-import type { Deadlines, Movement, Portfolio } from './types'
+import { getDeadlines, getPortfolio, ReportError } from './api'
+import { getMovement } from './movementLoad'
+import type { Deadlines, Movement, MovementContinuation, MovementProgress, Portfolio } from './types'
 
 export interface Remote<T> {
   data: T | null
   error: ReportError | null
   loading: boolean
+  progress?: MovementProgress
 }
 const empty = <T>(): Remote<T> => ({ data: null, error: null, loading: true })
 const failure = (error: unknown) => (error instanceof ReportError ? error : new ReportError('Не удалось загрузить данные.'))
@@ -16,11 +18,53 @@ export function useReport() {
   const [deadlines, setDeadlines] = useState<Remote<Deadlines>>(empty)
   const [movement, setMovement] = useState<Remote<Movement>>(empty)
   const version = useRef(0)
+  const movementVersion = useRef(0)
+  const movementAbort = useRef<AbortController | null>(null)
+  const continuation = useRef<MovementContinuation | undefined>(undefined)
+  const loadMovement = useCallback((resume: boolean) => {
+    movementAbort.current?.abort()
+    const controller = new AbortController()
+    movementAbort.current = controller
+    const current = ++movementVersion.current
+    if (!resume) continuation.current = undefined
+    setMovement({ ...empty(), progress: continuation.current?.progress })
+    void getMovement({
+      resume: continuation.current,
+      signal: controller.signal,
+      onProgress: (next) => {
+        if (movementVersion.current !== current) return
+        continuation.current = next
+        setMovement({ ...empty(), progress: next.progress })
+      },
+    }).then(
+      (data) => {
+        if (movementVersion.current !== current) return
+        continuation.current = undefined
+        setMovement({ data, loading: false, error: null })
+      },
+      (error: unknown) => {
+        if (movementVersion.current !== current) return
+        const detail = failure(error)
+        if (
+          [
+            'MOVEMENT_CURSOR_EXPIRED',
+            'MOVEMENT_CURSOR_INVALID',
+            'JIRA_PAGINATION_INVALID',
+            'API_FORMAT_INVALID',
+            'MOVEMENT_LOAD_LIMIT',
+          ].includes(detail.code)
+        )
+          continuation.current = undefined
+        setMovement({ data: null, loading: false, error: detail, progress: continuation.current?.progress })
+      },
+    )
+  }, [])
+  const retryMovement = useCallback(() => loadMovement(true), [loadMovement])
   const refresh = useCallback(() => {
     const current = ++version.current
     setPortfolio(empty())
     setDeadlines(empty())
-    setMovement(empty())
+    loadMovement(false)
     void getPortfolio().then(
       (data) => {
         if (version.current === current) setPortfolio({ data, loading: false, error: null })
@@ -37,20 +81,15 @@ export function useReport() {
         if (version.current === current) setDeadlines({ data: null, loading: false, error: failure(error) })
       },
     )
-    void getMovement().then(
-      (data) => {
-        if (version.current === current) setMovement({ data, loading: false, error: null })
-      },
-      (error: unknown) => {
-        if (version.current === current) setMovement({ data: null, loading: false, error: failure(error) })
-      },
-    )
-  }, [])
+  }, [loadMovement])
   useEffect(() => {
     refresh()
     return () => {
       version.current++
+      movementVersion.current++
+      movementAbort.current?.abort()
+      continuation.current = undefined
     }
   }, [refresh])
-  return { portfolio, deadlines, movement, refresh, busy: portfolio.loading || deadlines.loading || movement.loading }
+  return { portfolio, deadlines, movement, refresh, retryMovement, busy: portfolio.loading || deadlines.loading || movement.loading }
 }

@@ -28,11 +28,13 @@ function Section({ index, title, children }: { index: string; title: string; chi
   )
 }
 
-function RemoteStatus({ state, retry }: { state: Pick<Remote<unknown>, 'loading' | 'error'>; retry: () => void }) {
+function RemoteStatus({ state, retry }: { state: Pick<Remote<unknown>, 'loading' | 'error' | 'progress'>; retry: () => void }) {
   if (state.loading)
     return (
       <p className={styles.status} role='status'>
-        Загружаем данные Jira…
+        {state.progress
+          ? `История эпиков: ${number(state.progress.loaded_epics)} из ${number(state.progress.total_epics)}. ${state.progress.phase === 'checking_history' ? 'Проверяем полноту истории…' : 'Загружаем следующие страницы…'} Итоги появятся после полной проверки.`
+          : 'Загружаем данные Jira…'}
       </p>
     )
   if (!state.error) return null
@@ -40,6 +42,12 @@ function RemoteStatus({ state, retry }: { state: Pick<Remote<unknown>, 'loading'
     <div className={styles.error} role='alert'>
       <strong>Данные не загрузились</strong>
       <p>{state.error.message}</p>
+      {state.progress && (
+        <p>
+          Получено эпиков: {number(state.progress.loaded_epics)} из {number(state.progress.total_epics)}. Повторный запрос продолжит
+          загрузку.
+        </p>
+      )}
       <button type='button' onClick={retry}>
         Повторить запрос
       </button>
@@ -166,7 +174,7 @@ function Quality({ data, invalidSap, duplicateSap }: { data: Deadlines | null; i
 }
 
 export function Report() {
-  const { portfolio, deadlines, movement, busy, refresh } = useReport()
+  const { portfolio, deadlines, movement, busy, refresh, retryMovement } = useReport()
   const p = portfolio.data
   const d = deadlines.data
   const timeZone = d?.time_zone ?? 'Europe/Moscow'
@@ -254,7 +262,7 @@ export function Report() {
               )}
             </Section>
             <Section index='02' title='Движение бизнес-кейсов за неделю'>
-              <RemoteStatus state={movement} retry={refresh} />
+              <RemoteStatus state={movement} retry={retryMovement} />
               {movement.data && <MovementBlock data={movement.data} />}
             </Section>
             <Section index='03' title='Эффекты портфеля с конверсией'>

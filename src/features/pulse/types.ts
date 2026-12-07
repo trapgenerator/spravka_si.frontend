@@ -2,6 +2,17 @@ export const STAGES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'] as const
 export type Stage = (typeof STAGES)[number]
 export type ActiveStage = Exclude<Stage, 'L6'>
 
+export interface MovementProgress {
+  loaded_epics: number
+  total_epics: number
+  phase: 'reading_history' | 'checking_history' | 'complete'
+}
+
+export interface MovementContinuation {
+  cursor: string
+  progress: MovementProgress
+}
+
 export interface Movement {
   source: 'jira'
   is_demo: false

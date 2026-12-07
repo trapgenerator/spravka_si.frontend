@@ -1,6 +1,6 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
-import { deadlines, movement, portfolio, reply } from '../features/pulse/__tests__/fixtures'
+import { deadlines, movement, movementLoading, movementReady, portfolio, reply } from '../features/pulse/__tests__/fixtures'
 import { App } from './App'
 
 afterEach(() => {
@@ -14,7 +14,7 @@ test('renders the reference report with live metrics and honest pending sections
     vi
       .fn()
       .mockImplementation((url: string) =>
-        Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : url.endsWith('/movement') ? movement : deadlines)),
+        Promise.resolve(url.endsWith('/movement/load') ? movementReady() : reply(url.endsWith('/portfolio') ? portfolio : deadlines)),
       ),
   )
   render(<App />)
@@ -41,7 +41,7 @@ test('one unavailable source does not hide the other or invent zeroes', async ()
   )
   render(<App />)
   expect(await screen.findByText('345')).toBeInTheDocument()
-  await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2))
+  await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(2), { timeout: 4000 })
   expect(screen.getAllByText('Данные не загрузились')).toHaveLength(2)
   expect(screen.queryByText('0%')).not.toBeInTheDocument()
 })
@@ -63,7 +63,7 @@ test('unverified movement stays unknown while current portfolio and deadlines re
     vi
       .fn()
       .mockImplementation((url: string) =>
-        Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : url.endsWith('/movement') ? review : deadlines)),
+        Promise.resolve(url.endsWith('/movement/load') ? movementReady(review) : reply(url.endsWith('/portfolio') ? portfolio : deadlines)),
       ),
   )
   render(<App />)
@@ -73,5 +73,51 @@ test('unverified movement stays unknown while current portfolio and deadlines re
   expect(within(section).queryByText('0')).not.toBeInTheDocument()
   expect(screen.getByText('345')).toBeInTheDocument()
   expect(screen.getByText('89%')).toBeInTheDocument()
+})
+
+test('shows progress without partial metrics and retries only movement from the last successful page', async () => {
+  let step = 0
+  const bodies: unknown[] = []
+  const fetcher = vi.fn().mockImplementation((url: string, options: RequestInit) => {
+    if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
+    bodies.push(JSON.parse(options.body as string))
+    step++
+    if (step === 1) return Promise.resolve(movementLoading())
+    // Non-transient failure is displayed immediately, and manual retry resumes.
+    if (step === 2) return Promise.resolve(reply({ ignored: true }, 403))
+    return Promise.resolve(movementReady())
+  })
+  vi.stubGlobal('fetch', fetcher)
+  render(<App />)
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('Получено эпиков: 10 из 20')
+  expect(screen.queryByText(/Неделя:/)).not.toBeInTheDocument()
+  expect(screen.getByText('345')).toBeInTheDocument()
+  expect(screen.getByText('89%')).toBeInTheDocument()
+  fireEvent.click(within(alert).getByRole('button', { name: 'Повторить запрос' }))
+  expect(await screen.findByText(/Неделя:/)).toBeInTheDocument()
+  expect(bodies).toEqual([{}, { cursor: 'synthetic-continuation' }, { cursor: 'synthetic-continuation' }])
+  expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/portfolio'))).toHaveLength(1)
+  expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/deadlines'))).toHaveLength(1)
+})
+
+test('loading reports progress while the other report sources stay visible, and unmount aborts it', async () => {
+  let signal: AbortSignal | undefined
+  let reads = 0
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation((url: string, options: RequestInit) => {
+      if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
+      if (++reads === 1) return Promise.resolve(movementLoading())
+      signal = options.signal as AbortSignal
+      return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
+    }),
+  )
+  const view = render(<App />)
+  expect(await screen.findByText(/История эпиков: 10 из 20/)).toBeInTheDocument()
+  expect(screen.queryByText(/Неделя:/)).not.toBeInTheDocument()
+  expect(screen.getByText('345')).toBeInTheDocument()
+  view.unmount()
+  expect(signal?.aborted).toBe(true)
 })
 import '@testing-library/jest-dom/vitest'

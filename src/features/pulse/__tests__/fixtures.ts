@@ -89,3 +89,30 @@ export const deadlines: Deadlines = {
 export function reply(data: unknown, status = 200) {
   return new Response(JSON.stringify({ request_id: 'test-request', data }), { status, headers: { 'Content-Type': 'application/json' } })
 }
+
+export function movementReady(result: unknown = movement, total = movement.source_epics_received) {
+  return reply({
+    scope: 'full_registry',
+    source: 'jira',
+    is_demo: false,
+    status: 'ready',
+    progress: { loaded_epics: total, total_epics: total, phase: 'complete' },
+    cursor: null,
+    result,
+  })
+}
+
+export function movementLoading(cursor = 'synthetic-continuation', loaded = 10, total = 20, phase = 'reading_history') {
+  return reply(
+    {
+      scope: 'full_registry',
+      source: 'jira',
+      is_demo: false,
+      status: 'loading',
+      progress: { loaded_epics: loaded, total_epics: total, phase },
+      cursor,
+      result: null,
+    },
+    202,
+  )
+}
