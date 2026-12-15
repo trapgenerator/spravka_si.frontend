@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
-import { effectsUnavailable } from '../features/pulse/__tests__/effectsFixtures'
 import { deadlines, movement, movementLoading, movementReady, portfolio, reply } from '../features/pulse/__tests__/fixtures'
 import { App } from './App'
 
@@ -24,7 +23,7 @@ test('renders the reference report with live metrics and honest pending sections
             ? missingCache()
             : url.endsWith('/movement/load')
               ? movementReady()
-              : reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines),
+              : reply(url.endsWith('/portfolio') ? portfolio : deadlines),
         ),
       ),
   )
@@ -49,11 +48,9 @@ test('one unavailable source does not hide the other or invent zeroes', async ()
       .mockImplementation((url: string) =>
         url.includes('/api/v1/report')
           ? Promise.resolve(missingCache())
-          : url.endsWith('/effects')
-            ? Promise.resolve(reply(effectsUnavailable))
-            : url.endsWith('/portfolio')
-              ? Promise.resolve(reply(portfolio))
-              : Promise.reject(new Error('offline')),
+          : url.endsWith('/portfolio')
+            ? Promise.resolve(reply(portfolio))
+            : Promise.reject(new Error('offline')),
       ),
   )
   render(<App />)
@@ -85,7 +82,7 @@ test('unverified movement stays unknown while current portfolio and deadlines re
             ? missingCache()
             : url.endsWith('/movement/load')
               ? movementReady(review)
-              : reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines),
+              : reply(url.endsWith('/portfolio') ? portfolio : deadlines),
         ),
       ),
   )
@@ -103,8 +100,7 @@ test('shows progress without partial metrics and retries only movement from the 
   const bodies: unknown[] = []
   const fetcher = vi.fn().mockImplementation((url: string, options: RequestInit) => {
     if (url.includes('/api/v1/report')) return Promise.resolve(missingCache())
-    if (!url.endsWith('/movement/load'))
-      return Promise.resolve(reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines))
+    if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
     bodies.push(JSON.parse(options.body as string))
     step++
     if (step === 1) return Promise.resolve(movementLoading())
@@ -133,8 +129,7 @@ test('loading reports progress while the other report sources stay visible, and 
     'fetch',
     vi.fn().mockImplementation((url: string, options: RequestInit) => {
       if (url.includes('/api/v1/report')) return Promise.resolve(missingCache())
-      if (!url.endsWith('/movement/load'))
-        return Promise.resolve(reply(url.endsWith('/effects') ? effectsUnavailable : url.endsWith('/portfolio') ? portfolio : deadlines))
+      if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
       if (++reads === 1) return Promise.resolve(movementLoading())
       signal = options.signal as AbortSignal
       return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))))
