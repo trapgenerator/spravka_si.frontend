@@ -94,6 +94,10 @@ export interface Deadlines {
     upcoming_epics: number
     upcoming_milestones: number
     overdue_milestones_by_stage: Record<Stage, number>
+    overdue_epics_by_stage?: Record<'L3' | 'L4', number>
+    overdue_final_epics?: number
+    overdue_other_only_epics?: number
+    overdue_final_not_in_risks_epics?: number
   }
   priority_risks: PriorityRisk[]
   quality: {

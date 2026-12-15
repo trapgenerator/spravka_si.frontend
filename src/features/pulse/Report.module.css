@@ -765,7 +765,7 @@
     display: none;
   }
   .bottom {
-    font-size: 11px;
+    display: none;
   }
   .page button {
     display: none;
@@ -774,14 +774,55 @@
     color: inherit;
   }
   .section {
-    margin-bottom: 14px;
-    padding-top: 12px;
+    margin-bottom: 12px;
+    padding-top: 10px;
   }
   .section h2 {
     margin-bottom: 8px;
     break-after: avoid;
   }
   .gate h3 {
-    min-height: 52px;
+    min-height: 40px;
+  }
+  .portfolioGroup {
+    margin-top: 8px;
+  }
+  .top p {
+    margin-bottom: 0;
+  }
+  .portfolioTotal {
+    padding: 12px 14px;
+  }
+  .portfolioStages > div {
+    padding: 6px 10px;
+  }
+  .managements > div {
+    padding: 5px 0;
+  }
+  .move {
+    min-height: 84px;
+    padding: 8px 10px;
+  }
+  .source {
+    font-size: 11px;
+    margin: 6px 0;
+    line-height: 1.4;
+  }
+  .intro {
+    break-after: avoid;
+  }
+  .intro,
+  .mini {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 6px 0;
+  }
+  .notice {
+    font-size: 12px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .section:has(.gates) {
+    break-inside: avoid;
   }
 }

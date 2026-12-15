@@ -84,6 +84,25 @@ export function decodeDeadlines(value: unknown): Deadlines {
     !Object.values(value.quality.examples).every((list) => Array.isArray(list) && list.every(text))
   )
     throw invalid()
+  const risk = value.risks
+  if (
+    'overdue_final_epics' in risk &&
+    (!['overdue_final_epics', 'overdue_other_only_epics', 'overdue_final_not_in_risks_epics'].every((key) => count(risk[key])) ||
+      !allStages(risk.overdue_epics_by_stage, ['L3', 'L4']) ||
+      risk.overdue_final_epics !==
+        Number((value.final_milestones.L3 as JsonObject).overdue) + Number((value.final_milestones.L4 as JsonObject).overdue) ||
+      risk.overdue_epics !==
+        Number(risk.overdue_final_epics) + Number(risk.overdue_other_only_epics) - Number(risk.overdue_final_not_in_risks_epics) ||
+      risk.overdue_epics !==
+        Number((risk.overdue_epics_by_stage as JsonObject).L3) + Number((risk.overdue_epics_by_stage as JsonObject).L4) ||
+      Number(risk.overdue_final_not_in_risks_epics) > Number(risk.overdue_final_epics) ||
+      Number(risk.overdue_epics) > Number(risk.overdue_milestones) ||
+      ['L3', 'L4'].some(
+        (stage) =>
+          Number((risk.overdue_epics_by_stage as JsonObject)[stage]) > Number((risk.overdue_milestones_by_stage as JsonObject)[stage]),
+      ))
+  )
+    throw invalid()
   for (const risk of value.priority_risks) {
     if (!object(risk) || !['overdue', 'no_due', 'upcoming'].includes(String(risk.kind)) || !object(risk.detail)) throw invalid()
     const detail = risk.detail

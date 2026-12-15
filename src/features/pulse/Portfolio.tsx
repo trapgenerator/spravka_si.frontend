@@ -4,6 +4,9 @@ import type { Portfolio } from './types'
 import { STAGES } from './types'
 
 export function PortfolioBlock({ data }: { data: Portfolio }) {
+  const managements = Object.entries(data.by_management).filter(
+    ([name]) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru-RU') !== 'перспективный инжиниринг',
+  )
   return (
     <>
       <div className={styles.portfolioOverview}>
@@ -43,9 +46,9 @@ export function PortfolioBlock({ data }: { data: Portfolio }) {
       </div>
       <div className={styles.portfolioGroup}>
         <h3 className={styles.groupTitle}>По управлениям</h3>
-        {Object.keys(data.by_management).length ? (
+        {managements.length ? (
           <dl className={styles.managements}>
-            {Object.entries(data.by_management).map(([label, value]) => (
+            {managements.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{number(value)}</dd>

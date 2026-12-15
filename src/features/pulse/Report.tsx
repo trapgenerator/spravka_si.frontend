@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
-import { useState } from 'react'
 
-import { EffectsBlock } from './Effects'
 import { day, days, jiraLink, number, updated, word } from './format'
 import { MovementBlock } from './Movement'
 import { PortfolioBlock } from './Portfolio'
@@ -31,20 +29,34 @@ function Section({ index, title, children }: { index: string; title: string; chi
   )
 }
 
-function RemoteStatus({ state, retry }: { state: Pick<Remote<unknown>, 'loading' | 'error' | 'progress'>; retry: () => void }) {
+function RemoteStatus({
+  state,
+  retry,
+}: {
+  state: Pick<Remote<unknown>, 'data' | 'loading' | 'error' | 'progress' | 'stale' | 'updatedAt'>
+  retry: () => void
+}) {
   if (state.loading)
     return (
       <p className={styles.status} role='status'>
-        {state.progress
-          ? `История эпиков: ${number(state.progress.loaded_epics)} из ${number(state.progress.total_epics)}. ${state.progress.phase === 'checking_history' ? 'Проверяем полноту истории…' : 'Загружаем следующие страницы…'} Итоги появятся после полной проверки.`
-          : 'Загружаем данные Jira…'}
+        {state.data
+          ? 'Обновляем в фоне. Пока показаны предыдущие данные.'
+          : state.progress
+            ? `История эпиков: ${number(state.progress.loaded_epics)} из ${number(state.progress.total_epics)}. ${state.progress.phase === 'checking_history' ? 'Проверяем полноту истории…' : 'Загружаем следующие страницы…'} Итоги появятся после полной проверки.`
+            : 'Загружаем данные Jira…'}
       </p>
     )
-  if (!state.error) return null
+  if (!state.error)
+    return state.updatedAt ? (
+      <p className={state.stale ? styles.notice : styles.source}>
+        Данные на {updated(state.updatedAt)} МСК.{state.stale && ' Ожидается обновление.'}
+      </p>
+    ) : null
   return (
     <div className={styles.error} role='alert'>
-      <strong>Данные не загрузились</strong>
+      <strong>{state.data ? 'Не удалось обновить данные' : 'Данные не загрузились'}</strong>
       <p>{state.error.message}</p>
+      {state.data != null && <p>Показаны предыдущие данные{state.updatedAt ? ` на ${updated(state.updatedAt)} МСК` : ''}.</p>}
       {state.progress && (
         <p>
           Получено эпиков: {number(state.progress.loaded_epics)} из {number(state.progress.total_epics)}. Повторный запрос продолжит
@@ -107,7 +119,7 @@ function GateCards({ data }: { data: Deadlines }) {
               </div>
               <div className={styles.gdetails}>
                 <span className={card.overdue ? styles.bad : undefined}>
-                  Просрочено: <b>{number(card.overdue)}</b>
+                  Просрочена итоговая веха: <b>{number(card.overdue)}</b>
                 </span>
                 <br />
                 Без срока: {number(card.no_due)}
@@ -166,8 +178,7 @@ function Quality({ data, invalidSap, duplicateSap }: { data: Deadlines | null; i
 }
 
 export function Report() {
-  const [effectsRefresh, setEffectsRefresh] = useState(0)
-  const { portfolio, deadlines, movement, busy, refresh, retryMovement } = useReport()
+  const { portfolio, deadlines, movement, busy, refresh, retryMovement, schedule } = useReport()
   const p = portfolio.data
   const d = deadlines.data
   const timeZone = d?.time_zone ?? 'Europe/Moscow'
@@ -175,16 +186,9 @@ export function Report() {
     <main className={styles.page}>
       <div className={styles.wrap}>
         <div className={styles.actions}>
-          <span>Рабочая версия справки</span>
+          <span>{schedule ? 'Обновление каждый день в 07:30 МСК' : 'Рабочая версия справки'}</span>
           <div>
-            <button
-              type='button'
-              disabled={busy}
-              onClick={() => {
-                refresh()
-                setEffectsRefresh((version) => version + 1)
-              }}
-            >
+            <button type='button' disabled={busy} onClick={refresh}>
               {busy ? 'Обновляем…' : 'Обновить'}
             </button>
             <button type='button' onClick={() => window.print()}>
@@ -196,7 +200,7 @@ export function Report() {
           <header className={styles.top}>
             <div>
               <h1>ПУЛЬС ИСУП</h1>
-              <p>Еженедельная управленческая справка · Северсталь Инжиниринг</p>
+              <p>Управленческая справка · Северсталь Инжиниринг</p>
             </div>
             <div className={styles.meta}>
               <strong>{d ? day(d.as_of_date) : updated(p?.fetched_at)}</strong>
@@ -212,15 +216,13 @@ export function Report() {
               <RemoteStatus state={movement} retry={retryMovement} />
               {movement.data && <MovementBlock data={movement.data} />}
             </Section>
-            <Section index='03' title='Эффекты портфеля с конверсией'>
-              <EffectsBlock refreshKey={effectsRefresh} />
-            </Section>
             <Section index='04' title='Контроль итоговых вех L1–L5'>
               <RemoteStatus state={deadlines} retry={refresh} />
               {d && (
                 <>
                   <p className={styles.intro}>
-                    Доля итоговых вех без текущей просрочки среди вех с установленным сроком — по текущей стадии эпика.
+                    Доля итоговых вех без текущей просрочки среди вех с установленным сроком — по текущей стадии эпика. Каждый эпик
+                    учитывается один раз по своей итоговой вехе.
                   </p>
                   <GateCards data={d} />
                 </>
@@ -234,6 +236,9 @@ export function Report() {
               )}
               {d && (
                 <>
+                  <p className={styles.intro}>
+                    Все открытые вехи текущей стадии эпиков L3–L4, включая промежуточные. Один эпик может иметь несколько просроченных вех.
+                  </p>
                   <div className={styles.risks}>
                     {[
                       [d.risks.overdue_epics, 'Эпиков с просрочками L3–L4', d.risks.overdue_milestones],
@@ -249,11 +254,23 @@ export function Report() {
                       </div>
                     ))}
                   </div>
+                  {d.risks.overdue_final_epics !== undefined && (
+                    <p className={styles.notice}>
+                      <b>Сверка с блоком 4:</b> эпиков L3–L4 с просроченной итоговой вехой — {number(d.risks.overdue_final_epics)}; только с
+                      другими просроченными вехами — {number(d.risks.overdue_other_only_epics)}.
+                      {d.risks.overdue_final_not_in_risks_epics
+                        ? ` У ${number(d.risks.overdue_final_not_in_risks_epics)} эпиков итоговая веха не попала в охват текущей стадии — нужна проверка в Jira.`
+                        : ''}
+                      {d.risks.overdue_epics_by_stage &&
+                        ` Всего эпиков с просрочками: L3 — ${number(d.risks.overdue_epics_by_stage.L3)}, L4 — ${number(d.risks.overdue_epics_by_stage.L4)}.`}
+                    </p>
+                  )}
                   <p className={styles.mini}>
                     <b>Просроченные вехи по стадиям:</b>{' '}
                     {STAGES.map((stage) => `${stage} — ${number(d.risks.overdue_milestones_by_stage[stage])}`).join(' · ')}. Эпики и вехи
                     считаются отдельно.
                   </p>
+                  <h3 className={styles.groupTitle}>Приоритетные эпики · до 5</h3>
                   {d.priority_risks.length ? (
                     d.priority_risks.map((risk) => (
                       <article className={styles.issue} key={risk.detail.epic_key}>
@@ -266,7 +283,8 @@ export function Report() {
                           {risk.detail.managements.join(' · ')} · Исполнитель эпика: {risk.detail.epic_assignee ?? 'не назначен'}
                         </p>
                         <p>
-                          Веха <IssueLink base={d.jira_base_url} issueKey={risk.detail.milestone_key} /> ·{' '}
+                          <b>Веха: {risk.detail.milestone_summary}</b> ·{' '}
+                          <IssueLink base={d.jira_base_url} issueKey={risk.detail.milestone_key} /> ·{' '}
                           {risk.detail.due_date ? `срок ${day(risk.detail.due_date)}` : 'срок не назначен'}
                         </p>
                       </article>
@@ -289,14 +307,17 @@ export function Report() {
                   {d.priority_risks.map((risk) => (
                     <li key={risk.detail.epic_key}>
                       <strong>
-                        {risk.detail.epic_stage} · <IssueLink base={d.jira_base_url} issueKey={risk.detail.epic_key} />.
+                        {risk.detail.epic_stage} · {risk.detail.epic_summary} ·{' '}
+                        <IssueLink base={d.jira_base_url} issueKey={risk.detail.epic_key} />.
                       </strong>{' '}
                       {risk.kind === 'no_due'
                         ? 'Какую контрольную дату следует назначить активной вехе?'
                         : risk.kind === 'upcoming'
                           ? `Нужна ли помощь для выполнения вехи к ${day(risk.detail.due_date)}?`
                           : 'Какой план завершения просроченной вехи и какая актуальная контрольная дата?'}
-                      <small>{risk.detail.epic_summary}</small>
+                      <small>
+                        Веха: {risk.detail.milestone_summary} · <IssueLink base={d.jira_base_url} issueKey={risk.detail.milestone_key} />
+                      </small>
                     </li>
                   ))}
                 </ol>
@@ -309,8 +330,8 @@ export function Report() {
             </Section>
             <footer className={styles.bottom}>
               Источники: Jira — портфель, история переходов, проектные вехи и сроки. SAP ID и Epic key — разные единицы счёта. Разница
-              размера портфеля к прошлой неделе появится после подключения недельных снимков. Эффекты — месячная загрузка XLSB. Историческая
-              своевременность, TTM и рейтинг дисциплины не рассчитываются.
+              размера портфеля к прошлой неделе появится после подключения недельных снимков. Историческая своевременность, TTM и рейтинг
+              дисциплины не рассчитываются.
             </footer>
           </div>
         </article>

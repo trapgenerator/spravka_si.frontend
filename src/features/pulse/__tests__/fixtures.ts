@@ -116,3 +116,23 @@ export function movementLoading(cursor = 'synthetic-continuation', loaded = 10, 
     202,
   )
 }
+
+export function cachedReport(running = false) {
+  return {
+    scope: 'director_report',
+    source: 'jira',
+    is_demo: false,
+    refresh: {
+      running,
+      generation: 'synthetic-generation',
+      started_at: '2026-12-15T04:30:00Z',
+      finished_at: running ? null : '2026-12-15T04:32:00Z',
+    },
+    schedule: { time: '07:30', time_zone: 'Europe/Moscow', next_refresh_at: '2026-12-16T07:30:00+03:00' },
+    sections: {
+      portfolio: { data: portfolio, error: null, updated_at: portfolio.fetched_at, stale: false },
+      deadlines: { data: deadlines, error: null, updated_at: deadlines.fetched_at, stale: false },
+      movement: { data: movement, error: null, updated_at: movement.fetched_at, stale: false },
+    },
+  }
+}

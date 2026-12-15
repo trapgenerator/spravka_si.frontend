@@ -13,6 +13,8 @@ test('expired continuation is cleared and the next retry starts a fresh movement
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation((url: string, options: RequestInit) => {
+      if (url.includes('/api/v1/report'))
+        return Promise.resolve(new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } }))
       if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
       bodies.push(JSON.parse(options.body as string))
       if (bodies.length === 1) return Promise.resolve(movementLoading())
@@ -42,6 +44,8 @@ test('full refresh aborts the old request and a late old result cannot overwrite
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation((url: string, options: RequestInit) => {
+      if (url.includes('/api/v1/report'))
+        return Promise.resolve(new Response('{}', { status: 404, headers: { 'Content-Type': 'application/json' } }))
       if (!url.endsWith('/movement/load')) return Promise.resolve(reply(url.endsWith('/portfolio') ? portfolio : deadlines))
       if (++movementReads === 1) {
         oldSignal = options.signal as AbortSignal
@@ -54,6 +58,7 @@ test('full refresh aborts the old request and a late old result cannot overwrite
     }),
   )
   const view = renderHook(useReport)
+  await waitFor(() => expect(movementReads).toBe(1))
   act(() => view.result.current.refresh())
   await waitFor(() => expect(view.result.current.movement.data?.source_epics_received).toBe(20))
   expect(oldSignal?.aborted).toBe(true)

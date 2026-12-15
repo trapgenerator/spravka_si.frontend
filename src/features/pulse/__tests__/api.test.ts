@@ -59,3 +59,18 @@ test('movement accepts calculated zeroes but refuses ambiguous or partial totals
   expect(() => decodeMovement({ ...movement, calculation_status: 'requires_history_review' })).toThrow()
   expect(() => decodeMovement({ ...movement, source: 'demo', is_demo: true })).toThrow()
 })
+
+test('deadline reconciliation rejects mismatching units and totals', () => {
+  const data = structuredClone(deadlines)
+  data.risks = {
+    ...data.risks,
+    overdue_final_epics: 10,
+    overdue_other_only_epics: 0,
+    overdue_final_not_in_risks_epics: 0,
+    overdue_epics_by_stage: { L3: 5, L4: 5 },
+  }
+  expect(decodeDeadlines(data).risks.overdue_final_epics).toBe(10)
+  expect(() => decodeDeadlines({ ...data, risks: { ...data.risks, overdue_final_epics: 9 } })).toThrow()
+  expect(() => decodeDeadlines({ ...data, risks: { ...data.risks, overdue_other_only_epics: 1 } })).toThrow()
+  expect(() => decodeDeadlines({ ...data, risks: { ...data.risks, overdue_epics_by_stage: { L3: 10, L4: 0 } } })).toThrow()
+})

@@ -1,95 +1,83 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getDeadlines, getPortfolio, ReportError } from './api'
-import { getMovement } from './movementLoad'
-import type { Deadlines, Movement, MovementContinuation, MovementProgress, Portfolio } from './types'
+import { ReportError } from './api'
+import type { CachedReport } from './reportCache'
+import { getCachedReport } from './reportCache'
+import type { Remote } from './useLiveReport'
+import { useLiveReport } from './useLiveReport'
 
-export interface Remote<T> {
-  data: T | null
-  error: ReportError | null
-  loading: boolean
-  progress?: MovementProgress
-}
-const empty = <T>(): Remote<T> => ({ data: null, error: null, loading: true })
-const failure = (error: unknown) => (error instanceof ReportError ? error : new ReportError('Не удалось загрузить данные.'))
+export type { Remote } from './useLiveReport'
 
 export function useReport() {
-  const [portfolio, setPortfolio] = useState<Remote<Portfolio>>(empty)
-  const [deadlines, setDeadlines] = useState<Remote<Deadlines>>(empty)
-  const [movement, setMovement] = useState<Remote<Movement>>(empty)
+  const [legacy, setLegacy] = useState(false)
+  const live = useLiveReport(legacy)
+  const [report, setReport] = useState<CachedReport | null>(null)
+  const [error, setError] = useState<ReportError | null>(null)
+  const [loading, setLoading] = useState(true)
+  const abort = useRef<AbortController | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const version = useRef(0)
-  const movementVersion = useRef(0)
-  const movementAbort = useRef<AbortController | null>(null)
-  const continuation = useRef<MovementContinuation | undefined>(undefined)
-  const loadMovement = useCallback((resume: boolean) => {
-    movementAbort.current?.abort()
+  const read = useCallback(function readReport(manual = false) {
+    abort.current?.abort()
+    if (timer.current) clearTimeout(timer.current)
     const controller = new AbortController()
-    movementAbort.current = controller
-    const current = ++movementVersion.current
-    if (!resume) continuation.current = undefined
-    setMovement({ ...empty(), progress: continuation.current?.progress })
-    void getMovement({
-      resume: continuation.current,
-      signal: controller.signal,
-      onProgress: (next) => {
-        if (movementVersion.current !== current) return
-        continuation.current = next
-        setMovement({ ...empty(), progress: next.progress })
-      },
-    }).then(
+    abort.current = controller
+    const current = ++version.current
+    setLoading(true)
+    void getCachedReport(controller.signal, manual).then(
       (data) => {
-        if (movementVersion.current !== current) return
-        continuation.current = undefined
-        setMovement({ data, loading: false, error: null })
+        if (current !== version.current) return
+        setReport(data)
+        setError(null)
+        setLoading(false)
+        timer.current = setTimeout(() => readReport(), data.refresh.running ? 1500 : 60_000)
       },
-      (error: unknown) => {
-        if (movementVersion.current !== current) return
-        const detail = failure(error)
-        if (
-          [
-            'MOVEMENT_CURSOR_EXPIRED',
-            'MOVEMENT_CURSOR_INVALID',
-            'JIRA_PAGINATION_INVALID',
-            'API_FORMAT_INVALID',
-            'MOVEMENT_LOAD_LIMIT',
-          ].includes(detail.code)
-        )
-          continuation.current = undefined
-        setMovement({ data: null, loading: false, error: detail, progress: continuation.current?.progress })
+      (failure: unknown) => {
+        if (current !== version.current) return
+        if (failure instanceof ReportError && failure.status === 404) {
+          setLegacy(true)
+          setLoading(false)
+          return
+        }
+        setError(failure instanceof ReportError ? failure : new ReportError('Не удалось получить готовую справку.'))
+        setLoading(false)
+        timer.current = setTimeout(() => readReport(), 15_000)
       },
     )
   }, [])
-  const retryMovement = useCallback(() => loadMovement(true), [loadMovement])
-  const refresh = useCallback(() => {
-    const current = ++version.current
-    setPortfolio(empty())
-    setDeadlines(empty())
-    loadMovement(false)
-    void getPortfolio().then(
-      (data) => {
-        if (version.current === current) setPortfolio({ data, loading: false, error: null })
-      },
-      (error: unknown) => {
-        if (version.current === current) setPortfolio({ data: null, loading: false, error: failure(error) })
-      },
-    )
-    void getDeadlines().then(
-      (data) => {
-        if (version.current === current) setDeadlines({ data, loading: false, error: null })
-      },
-      (error: unknown) => {
-        if (version.current === current) setDeadlines({ data: null, loading: false, error: failure(error) })
-      },
-    )
-  }, [loadMovement])
   useEffect(() => {
-    refresh()
+    if (!legacy) read()
     return () => {
       version.current++
-      movementVersion.current++
-      movementAbort.current?.abort()
-      continuation.current = undefined
+      abort.current?.abort()
+      if (timer.current) clearTimeout(timer.current)
     }
-  }, [refresh])
-  return { portfolio, deadlines, movement, refresh, retryMovement, busy: portfolio.loading || deadlines.loading || movement.loading }
+  }, [legacy, read])
+  const refresh = useCallback(() => {
+    if (legacy) live.refresh()
+    else read(true)
+  }, [legacy, live.refresh, read])
+  function section<T>(
+    item: { data: T | null; error: { code: string; message: string } | null; stale: boolean; updated_at: string | null } | undefined,
+  ): Remote<T> {
+    const problem = item?.error
+    return {
+      data: item?.data ?? null,
+      loading: (!report ? loading : !!report.refresh.running) && !error,
+      error: error ?? (problem ? new ReportError(problem.message, problem.code) : null),
+      stale: !!error || !!problem || item?.stale,
+      updatedAt: item?.updated_at ?? undefined,
+    }
+  }
+  return legacy
+    ? { ...live, schedule: null }
+    : {
+        portfolio: section(report?.sections.portfolio),
+        deadlines: section(report?.sections.deadlines),
+        movement: section(report?.sections.movement),
+        refresh,
+        retryMovement: refresh,
+        busy: loading || (!!report?.refresh.running && !error),
+        schedule: report?.schedule ?? null,
+      }
 }
